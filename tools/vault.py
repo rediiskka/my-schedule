@@ -22,10 +22,12 @@
     python tools/vault.py add --subject "Курсовая: глава 2" --date 10.09.2026 --pair 3
     python tools/vault.py edit --id 5019e955 --pair 4
     python tools/vault.py rm --id 5019e955
+    python tools/vault.py import october.xlsx
 """
 
 import argparse
 import base64
+import datetime
 import getpass
 import json
 import os
@@ -399,6 +401,79 @@ def find(records, ident):
     return hits[0]
 
 
+# ---- таблица ----------------------------------------------------------------
+
+# Столбцы листа по порядку. День недели стоит в таблице для глаза, читать его незачем.
+SHEET_COLUMNS = ("date", "weekday", "time", "duration", "subject",
+                 "repeat", "until", "note", "tags")
+
+
+def cell_text(value, fmt):
+    """Excel отдаёт дату и время объектами, а набранное руками — строкой."""
+    if value is None:
+        return ""
+    if isinstance(value, (datetime.date, datetime.time)):
+        return value.strftime(fmt)
+    return str(value).strip()
+
+
+def read_sheet(path):
+    """Строки первого листа таблицы, без шапки и без строк без названия дела."""
+    # Импорт здесь, а не наверху: openpyxl нужен только этой команде,
+    # остальные работают и без него.
+    from openpyxl import load_workbook
+    sheet = load_workbook(path, data_only=True).worksheets[0]
+    rows = []
+    for values in sheet.iter_rows(min_row=2, max_col=len(SHEET_COLUMNS), values_only=True):
+        row = dict(zip(SHEET_COLUMNS, values))
+        if not cell_text(row["subject"], ""):
+            continue
+        rows.append(row)
+    return rows
+
+
+def row_args(row, prev):
+    """Строка таблицы — в те же аргументы, что у add и edit.
+
+    Пустое время значит «в течение дня»: время стирается явно, иначе при
+    повторном импорте оно осталось бы от прошлого раза."""
+    time = cell_text(row["time"], "%H:%M")
+    duration = cell_text(row["duration"], "")
+    tags = [t.strip() for t in cell_text(row["tags"], "").split(",") if t.strip()]
+    return argparse.Namespace(
+        subject=cell_text(row["subject"], ""),
+        date=cell_text(row["date"], "%d.%m.%Y"),
+        time=time, pair="", duration=duration or None,
+        horizon="time" if time else "day",
+        note=cell_text(row["note"], ""),
+        tag=tags or ([""] if prev else None),
+        repeat=cell_text(row["repeat"], "") or None,
+        until=cell_text(row["until"], "%d.%m.%Y") or None,
+        placed="me", type=None, teacher=None, room=None, period=None, parent=None,
+        parity=None, skip=None, move=None, done=None, done_on=None)
+
+
+def import_rows(records, rows):
+    """Кладёт строки таблицы в записи. Отдаёт (записи, добавлено, обновлено).
+
+    Одна и та же дата и одно название — одно дело: повторный импорт той же
+    таблицы с проставленным временем правит записи, а не плодит двойники."""
+    added = updated = 0
+    for row in rows:
+        date = cell_text(row["date"], "%d.%m.%Y")
+        subject = cell_text(row["subject"], "")
+        prev = next((r for r in records
+                     if r.get("date") == date and r.get("subject") == subject), None)
+        record = build(row_args(row, prev), prev)
+        if prev:
+            records[records.index(prev)] = record
+            updated += 1
+        else:
+            records.append(record)
+            added += 1
+    return records, added, updated
+
+
 # ---- команды ----------------------------------------------------------------
 
 def main():
@@ -441,7 +516,8 @@ def main():
 
     for name, help_text in (("list", "показать записи"), ("add", "добавить"),
                             ("edit", "изменить"), ("rm", "удалить"),
-                            ("replan", "убрать всё, что расставлено автоматически")):
+                            ("replan", "убрать всё, что расставлено автоматически"),
+                            ("import", "занести дела из таблицы Excel")):
         p = sub.add_parser(name, help=help_text)
         p.add_argument("--password", help="иначе SCHEDULE_PASSWORD, .env или спросим")
         p.add_argument("--local", action="store_true",
@@ -453,6 +529,8 @@ def main():
             p.add_argument("--filter-tag", dest="filter_tag", help="только записи с этой меткой")
         if name in ("edit", "rm"):
             p.add_argument("--id", required=True)
+        if name == "import":
+            p.add_argument("sheet", help="таблица .xlsx: дата, день, время, минут, что, повтор, до, заметка, метки")
         if name in ("add", "edit"):
             fields(p)
 
@@ -488,6 +566,12 @@ def main():
         records[records.index(prev)] = record
         save(key, salt, records, args.local)
         print(f"изменена {record['id'][:8]} — {record['subject']}")
+        return
+
+    if args.cmd == "import":
+        records, added, updated = import_rows(records, read_sheet(args.sheet))
+        save(key, salt, records, args.local)
+        print(f"из таблицы: добавлено {added}, обновлено {updated}")
         return
 
     if args.cmd == "replan":
