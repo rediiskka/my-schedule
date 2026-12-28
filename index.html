@@ -318,7 +318,7 @@
      иначе она на пиксель выше шапки меню и общая линия раздваивается. */
   .bar-inner{display:flex;align-items:center;gap:10px;padding-top:11px;padding-bottom:11px;flex-wrap:nowrap}
   /* переключатель недели — единый контрол: стрелки, неделя и чип живут в одной капсуле */
-  .weekpick{display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:360px;
+  .weekpick{position:relative;display:flex;align-items:center;flex:1 1 auto;min-width:0;max-width:360px;
     background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px}
   .weekpick:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 28%,transparent)}
   .wnav{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:transparent;
@@ -329,17 +329,75 @@
   .wsel{position:relative;display:flex;align-items:center;flex:1 1 auto;min-width:0}
   #week{width:100%;min-width:0;height:30px;border:0;outline:0;background:transparent;cursor:pointer;
     color:var(--ink);font-family:inherit;font-size:13.5px;font-weight:700;padding:0 8px;
-    -webkit-appearance:none;appearance:none;text-overflow:ellipsis}
-  .wsel-end{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;gap:10px;
-    pointer-events:none}
+    display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+  .wbtn-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .wsel-end{display:flex;align-items:center;gap:8px;flex:none}
   .wcaret{width:0;height:0;border-left:4.5px solid transparent;border-right:4.5px solid transparent;
-    border-top:5px solid var(--muted);flex:none}
+    border-top:5px solid var(--muted);flex:none;transition:transform .15s}
+  #week[aria-expanded="true"] .wcaret{transform:rotate(180deg)}
+  .wpick-pop{position:absolute;top:calc(100% + 8px);left:0;width:min(340px,calc(100vw - 28px));
+    max-height:min(68vh,460px);overflow-y:auto;z-index:60;background:var(--panel);
+    border:1px solid var(--line);border-radius:16px;padding:8px;
+    box-shadow:0 16px 40px -12px color-mix(in srgb,var(--ink) 24%,transparent)}
+  .wpick-pop[hidden]{display:none}
+  .wpick-grp{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);padding:8px 10px 4px}
+  .wpick-opt{width:100%;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;
+    font-weight:600;padding:7px 10px;border-radius:10px;cursor:pointer;display:flex;align-items:center;
+    justify-content:space-between;gap:8px;text-align:left;transition:background .12s}
+  .wpick-opt:hover{background:var(--panel-2)}
+  .wpick-opt:focus-visible{outline:2px solid var(--blue);outline-offset:-2px}
+  .wpick-opt.active{background:var(--blue-soft);color:var(--blue-ink);font-weight:700}
+  .wpick-opt.jump{background:var(--mint-soft);color:var(--mint-ink);font-weight:700;margin-bottom:4px}
+  .wpick-opt.jump:hover{filter:brightness(.97)}
+  .wpick-pill{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;white-space:nowrap}
+  .wpick-pill.now{background:var(--mint);color:var(--on-accent)}
+  .wpick-pill.next{background:var(--pink-soft);color:var(--pink-ink)}
+  .wpick-past{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
+  .wpick-past summary{list-style:none;cursor:pointer;padding:7px 10px;border-radius:10px;
+    font-size:12px;font-weight:700;color:var(--muted);display:flex;align-items:center;justify-content:space-between}
+  .wpick-past summary::-webkit-details-marker{display:none}
+  .wpick-past summary:hover{background:var(--panel-2);color:var(--ink)}
+  .wpick-past[open] summary{color:var(--ink)}
+  .past-fold{margin:0 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  .past-fold.has-debt{border-color:color-mix(in srgb,var(--pink) 55%,var(--line));
+    background:color-mix(in srgb,var(--pink-soft) 35%,var(--panel))}
+  .past-fold>summary{list-style:none;cursor:pointer;padding:10px 14px;font-size:13px;font-weight:700;
+    color:var(--muted);display:flex;align-items:center;justify-content:space-between;gap:10px;user-select:none}
+  .past-fold.has-debt>summary{color:var(--pink-ink)}
+  .past-fold>summary::-webkit-details-marker{display:none}
+  .past-fold>summary:hover{color:var(--ink)}
+  .past-fold-body{padding:0 12px 12px;border-top:1px solid var(--line)}
+  @media(pointer:coarse){.wpick-opt{min-height:40px}}
   #burger{flex:none;width:34px;height:34px;font-size:16px;background:var(--panel);
     border:1px solid var(--line);color:var(--ink)}
   .wtag{font-size:10.5px;font-weight:800;letter-spacing:.04em;padding:4px 10px;border-radius:999px;
     color:var(--on-accent);white-space:nowrap}
-  .wtag.even{background:var(--mint)} .wtag.odd{background:var(--pink)}
+  .wtag.even,.wtag.past{background:var(--mint)} .wtag.odd,.wtag.ahead{background:var(--pink)}
   .wt-short{display:none}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    margin:8px 0 4px;padding:7px 10px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel);cursor:pointer;user-select:none;transition:border-color .15s}
+  .toggle-row:hover{border-color:var(--blue)}
+  .toggle-lbl{display:flex;flex-direction:column;gap:2px;font-size:12.5px;font-weight:700;color:var(--ink);min-width:0}
+  .toggle-sub{font-size:11px;font-weight:600;color:var(--muted)}
+  .toggle-sub:empty{display:none}
+  .toggle-cb{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .toggle-track{position:relative;flex:none;width:38px;height:22px;border-radius:999px;
+    background:var(--neutral-chip);transition:background .15s}
+  .toggle-track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;
+    border-radius:50%;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .15s}
+  .toggle-cb:checked + .toggle-track{background:var(--mint)}
+  .toggle-cb:checked + .toggle-track::after{transform:translateX(16px)}
+  .toggle-cb:focus-visible + .toggle-track{outline:2px solid var(--blue-ink);outline-offset:2px}
+  @media(pointer:coarse){.toggle-row{min-height:42px}}
+  .todaybtn{flex:none;height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);
+    background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;
+    cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
+  .todaybtn:hover{border-color:var(--blue);color:var(--blue-ink);background:var(--blue-soft)}
+  .todaybtn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .todaybtn[hidden]{display:none}
+  @media(pointer:coarse){.todaybtn{min-height:40px;padding:0 14px}}
   .search{flex:1;min-width:190px;position:relative}
   .search .ic{position:absolute;left:10px;top:50%;transform:translateY(-50%);
     width:15px;height:15px;color:var(--muted);pointer-events:none}
@@ -860,23 +918,23 @@ async function restoreKey(){
   const raw = localStorage.getItem(SESSION_KEY);
   if (!raw) return false;
   cryptoKey = await crypto.subtle.importKey('raw', unb64(raw), 'AES-GCM', true, ['encrypt', 'decrypt']);
-  const index = await fetchJSON(INDEX_URL);
+  const [index, mine] = await Promise.all([fetchJSON(INDEX_URL), fetchJSON(MINE_URL)]);
   // Файлы перевыпустили с другой солью — старый ключ к ним уже не подойдёт.
   if (index && index.salt !== localStorage.getItem(SESSION_SALT)) return false;
-  return openMine(index);
+  return openMine(index, mine);
 }
 
 // Вход: хэш пускает внутрь, ключ выводится из того же пароля и соли индекса.
 async function unlock(password){
-  const index = await fetchJSON(INDEX_URL);
+  const [index, mine] = await Promise.all([fetchJSON(INDEX_URL), fetchJSON(MINE_URL)]);
   const salt = index ? index.salt : b64(crypto.getRandomValues(new Uint8Array(16)));
   cryptoKey = await deriveKey(password, unb64(salt));
   await rememberKey(salt);
-  return openMine(index);
+  return openMine(index, mine);
 }
 
-// Нет файлов — просто нет личных записей: сайт остаётся расписанием группы.
-async function openMine(index){
+// Нет файлов — просто нет личных записей: личный календарь всё равно открывается.
+async function openMine(index, prefetchedMine){
   MY_INDEX = null; MY_ITEMS = null; MY_CACHE.clear();
   if (!index || !index.index) return true;
   try{
@@ -885,14 +943,13 @@ async function openMine(index){
     console.error('Индекс не расшифровался:', e);
     return true;
   }
-  const mine = await fetchJSON(MINE_URL);
+  const mine = prefetchedMine !== undefined ? prefetchedMine : await fetchJSON(MINE_URL);
   MY_ITEMS = mine && Array.isArray(mine.items) ? mine.items : [];
 
   // Локальный слой дополняет боевой, а не подменяет: у него та же соль, значит
   // тот же ключ, и фрагменты просто дописываются в хвост со сдвигом позиций.
   if (LOCAL_RUN) {
-    const localIndex = await fetchJSON(LOCAL_INDEX_URL);
-    const localMine = localIndex && await fetchJSON(LOCAL_MINE_URL);
+    const [localIndex, localMine] = await Promise.all([fetchJSON(LOCAL_INDEX_URL), fetchJSON(LOCAL_MINE_URL)]);
     if (localIndex && localMine && Array.isArray(localMine.items)) {
       try{
         const offset = MY_ITEMS.length;
@@ -1026,13 +1083,11 @@ document.getElementById('gateForm').addEventListener('submit', async e => {
       <button type="button" data-view="goals">Памятка</button>
     </div>
 
-    <div class="segrow">
-      <span class="seg-lab">Пары</span>
-      <div class="seg" id="uniseg" role="group" aria-label="Пары группы">
-        <button type="button" data-uni="1">Показать</button>
-        <button type="button" data-uni="0">Скрыть</button>
-      </div>
-    </div>
+    <label class="toggle-row" for="uni-toggle">
+      <span class="toggle-lbl">Пары группы 3БИ1<span id="uni-status" class="toggle-sub"></span></span>
+      <input type="checkbox" id="uni-toggle" class="toggle-cb" />
+      <span class="toggle-track" aria-hidden="true"></span>
+    </label>
 
     <div class="side-h">Поиск</div>
     <div class="search" style="margin:2px 0">
@@ -1062,9 +1117,9 @@ document.getElementById('gateForm').addEventListener('submit', async e => {
       <div id="f-tags" class="fchips" role="group" aria-label="Фильтр по меткам"></div></div>
     <div class="side-field"><label for="f-day">День</label>
       <select id="f-day" class="ctl"></select></div>
-    <div class="side-field"><label for="f-type">Тип пары</label>
+    <div class="side-field" id="f-type-wrap" hidden><label for="f-type">Тип пары</label>
       <select id="f-type" class="ctl"></select></div>
-    <div class="side-field"><label for="f-teacher-btn">Преподаватели</label>
+    <div class="side-field" id="f-teacher-wrap" hidden><label for="f-teacher-btn">Преподаватели</label>
       <div class="multi">
         <button type="button" id="f-teacher-btn" class="ctl multi-btn" aria-expanded="false">Все</button>
         <div id="f-teacher-list" class="multi-list hidden"></div>
@@ -1092,14 +1147,18 @@ document.getElementById('gateForm').addEventListener('submit', async e => {
         <div class="weekpick">
           <button id="prev" class="wnav" aria-label="Предыдущая неделя">‹</button>
           <div class="wsel">
-            <select id="week" aria-label="Неделя"></select>
-            <div class="wsel-end">
-              <span id="wtag" class="wtag"></span>
-              <span class="wcaret" aria-hidden="true"></span>
-            </div>
+            <button type="button" id="week" aria-haspopup="listbox" aria-expanded="false" aria-label="Выбор периода">
+              <span id="week-lbl" class="wbtn-lbl"></span>
+              <span class="wsel-end">
+                <span id="wtag" class="wtag"></span>
+                <span class="wcaret" aria-hidden="true"></span>
+              </span>
+            </button>
           </div>
           <button id="next" class="wnav" aria-label="Следующая неделя">›</button>
+          <div id="week-pop" class="wpick-pop" role="listbox" hidden></div>
         </div>
+        <button id="today-btn" class="todaybtn" type="button" hidden>Сегодня</button>
         <div class="spacer"></div>
         <div class="seg seg-bar" id="tabs" role="group" aria-label="Вид расписания">
           <button type="button" data-view="list">Список</button>
@@ -1143,8 +1202,12 @@ const DAYS=["Понедельник","Вторник","Среда","Четвер
 const SHORT=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 const RU_MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 const KEY="sched_state_v2";
-let DATA=null, DATE_MAP={}, MONTHS=[], SUGG=[], BASE_SUGG=[];
-let st={view:"list",cur:0,scope:"m1",from:"",to:"",term:"",fDay:"",fType:"",fTeachers:[],pop:null,theme:"auto",side:"right",monthPtr:0,uni:true,fMyThemes:[],fPris:[],fTags:[]};
+const UNI_TOGGLE_KEY="sched_uni_3bi1_v1";
+const PERIOD={from:"01.09.2026",to:"31.05.2027"};
+var DATA=null;
+let UNI_DATA=null, UNI_LOADING=false, UNI_ERROR=false;
+let DATE_MAP={}, MONTHS=[], SUGG=[], BASE_SUGG=[];
+let st={view:"list",cur:0,scope:"sem",from:"",to:"",term:"",fDay:"",fType:"",fTeachers:[],pop:null,theme:"auto",side:"right",monthPtr:0,uni:false,fMyThemes:[],fPris:[],fTags:[]};
 const mq=window.matchMedia("(prefers-color-scheme: dark)");
 
 /* ==== УТИЛИТЫ =============================================================== */
@@ -1193,6 +1256,53 @@ function centerToday(){requestAnimationFrame(()=>{
   cont.scrollLeft+=(er.left-cr.left)-(cont.clientWidth-er.width)/2;});}
 
 /* ==== ПОДГОТОВКА ДАННЫХ ===================================================== */
+// Каркас личного календаря строится локально из PERIOD за 0 мс: сайт работает
+// даже между семестрами и без ответа внешнего расписания 3БИ1.
+function inPeriod(dt){
+  const a=ruToDate(PERIOD.from), z=ruToDate(PERIOD.to);
+  return !!dt&&dt>=a&&dt<=eod(z);
+}
+function buildSkeleton(extraEnd){
+  const start=ruToDate(PERIOD.from);
+  let end=ruToDate(PERIOD.to);
+  if(extraEnd&&extraEnd>end)end=extraEnd;
+  const first=new Date(start); first.setDate(first.getDate()-((first.getDay()+6)%7));
+  const weeks=[];
+  for(let cur=new Date(first);cur<=end;cur.setDate(cur.getDate()+7)){
+    const days=[];
+    for(let di=0;di<7;di++){
+      const d=new Date(cur); d.setDate(d.getDate()+di);
+      days.push({day:DAYS[di],date:d.toLocaleDateString("ru-RU"),pairs:[]});
+    }
+    weeks.push({days});
+  }
+  return{title:"Моё расписание",weeks};
+}
+function buildMergedData(){
+  let extraEnd=null;
+  if(st.uni&&UNI_DATA&&Array.isArray(UNI_DATA.weeks)){
+    UNI_DATA.weeks.forEach(w=>w.days.forEach(d=>{
+      const dt=pdate(d.date);
+      if(dt&&(!extraEnd||dt>extraEnd))extraEnd=dt;
+    }));
+  }
+  const base=buildSkeleton(extraEnd);
+  if(!(st.uni&&UNI_DATA&&Array.isArray(UNI_DATA.weeks)))return base;
+  base.title=UNI_DATA.title||base.title;
+  const byDate=new Map();
+  base.weeks.forEach(w=>w.days.forEach(d=>byDate.set(d.date,{w,d})));
+  UNI_DATA.weeks.forEach((uw,uwi)=>{
+    uw.days.forEach(ud=>{
+      const hit=byDate.get(ud.date);
+      if(!hit)return;
+      hit.d.pairs=(ud.pairs||[]).map(p=>({...p,lessons:(p.lessons||[]).map(l=>({...l}))}));
+      hit.w.odd=!!uw.odd;
+      hit.w.uniNum=uwi+1;
+    });
+  });
+  return base;
+}
+
 function prep(){
   DATE_MAP={};MONTHS=[];const seen=new Set();
   DATA.weeks.forEach((w,wi)=>w.days.forEach((d,di)=>{
@@ -1212,10 +1322,9 @@ function prep(){
     });
     d._dt=pdate(d.date);
     if(d._dt){DATE_MAP[keyOf(d._dt)]={wi,di};
-      // Месяц попадает в переключатель, только если в нём есть пары: семестр
-      // начинается 1 сентября, а первая неделя цепляет хвост августа без занятий.
+      // Месяц попадает в переключатель, если в нём есть дни периода или пары.
       const mk=d._dt.getFullYear()+"-"+d._dt.getMonth();
-      if(!seen.has(mk)&&d.pairs.some(p=>p.lessons.length)){
+      if(!seen.has(mk)&&(inPeriod(d._dt)||d.pairs.some(p=>p.lessons.length))){
         seen.add(mk);MONTHS.push({y:d._dt.getFullYear(),m:d._dt.getMonth()});}}
   }));
   MONTHS.sort((a,b)=>a.y-b.y||a.m-b.m);
@@ -1241,17 +1350,16 @@ function annotateDateConflicts(){
     });
   })));
 }
-function allBounds(){let mn=null,mx=null;for(const k in DATE_MAP){}
-  const all=[];DATA.weeks.forEach(w=>w.days.forEach(d=>{if(d._dt)all.push(d._dt);}));
+function allBounds(){
+  const all=[];DATA.weeks.forEach(w=>w.days.forEach(d=>{if(d._dt&&(inPeriod(d._dt)||d.pairs.some(p=>p.lessons.length)))all.push(d._dt);}));
   all.sort((a,b)=>a-b);return[all[0],all[all.length-1]];}
-function weekDates(i){const ds=DATA.weeks[i].days.map(d=>d._dt).filter(Boolean).sort((a,b)=>a-b);return[ds[0],ds[ds.length-1]];}
-/* Подпись недели считаем по дням с парами: первая неделя семестра цепляет хвост
-   августа, и показывать его как начало учебной недели незачем. */
+function weekDates(i){const ds=DATA.weeks[i].days.filter(d=>d._dt&&(inPeriod(d._dt)||d.pairs.some(p=>p.lessons.length))).map(d=>d._dt).sort((a,b)=>a-b);return ds.length?[ds[0],ds[ds.length-1]]:[null,null];}
+/* Подпись недели — по дням периода (или учебным дням, если подмешаны пары). */
 function weekRange(i){
-  const ds=DATA.weeks[i].days.filter(d=>d._dt&&d.pairs.some(p=>p.lessons.length)).map(d=>d._dt);
-  if(!ds.length)return DATA.weeks[i].range||"";
+  const[a,z]=weekDates(i);
+  if(!a||!z)return DATA.weeks[i].range||"";
   const fmt=d=>d.toLocaleDateString("ru-RU");
-  return fmt(ds[0])+" – "+fmt(ds[ds.length-1]);
+  return fmt(a)+" – "+fmt(z);
 }
 function todayWeek(){const now=new Date();for(let i=0;i<DATA.weeks.length;i++){const[a,z]=weekDates(i);
   if(!a)continue;if(now<=eod(z))return i;}return DATA.weeks.length-1;}
@@ -1289,17 +1397,20 @@ async function loadMine(fromRu,toRu){
   MY=[];
   if(!MY_INDEX||!MY_ITEMS)return;
   const from=dateKey(fromRu), to=dateKey(toRu);
+  const todayK=dateKey(new Date().toLocaleDateString("ru-RU"));
+  const activeEntries=[], pastEntries=[];
   for(const entry of MY_INDEX){
     const key=dateKey(entry.d);
-    // Бессрочные дела и правила повторения не привязаны к окну: первое должно
-    // быть видно всегда, второе начинается раньше показанного отрезка, но
-    // действует внутри него.
-    // Дела со сроком, но без дня (неделя, месяц) начинаются раньше показанного
-    // отрезка, а действуют внутри него — их тоже берём и отсеиваем по периоду.
     if(!["season","repeat","week","month"].includes(entry.h)){
       if(key<from)continue;
-      if(key>to)break;                     // дальше только более поздние
+      if(key>to)break;
     }
+    if(!key || key>=todayK) activeEntries.push(entry);
+    else pastEntries.push(entry);
+  }
+  // Настоящее и будущее расшифровываем первыми и параллельно через Promise.all
+  const ordered=[...activeEntries,...pastEntries];
+  const decoded=await Promise.all(ordered.map(async entry=>{
     const cacheKey=Array.isArray(entry.i)?entry.i.join(","):entry.i;
     let record=MY_CACHE.get(cacheKey);
     if(record===undefined){
@@ -1307,6 +1418,9 @@ async function loadMine(fromRu,toRu){
       catch(e){ console.error("Фрагмент",entry.i,"не расшифровался:",e); record=null; }
       MY_CACHE.set(cacheKey,record);
     }
+    return record;
+  }));
+  for(const record of decoded){
     if(!record)continue;
     if(record.repeat)MY.push(...expandRepeat(record,fromRu,toRu));
     else MY.push(record);
@@ -1335,10 +1449,12 @@ function expandRepeat(rule,fromRu,toRu){
     // группы, а не считаем сами: там она уже размечена.
     const parity=rule.repeat.parity||"any";
     if(parity!=="any"){
-      const wk=DATA.weeks.find(w=>w.days.some(x=>x.date===d.toLocaleDateString("ru-RU")));
-      if(!wk)continue;
-      if(parity==="odd"&&!wk.odd)continue;
-      if(parity==="even"&&wk.odd)continue;
+      const wi=DATA.weeks.findIndex(w=>w.days.some(x=>x.date===d.toLocaleDateString("ru-RU")));
+      if(wi<0)continue;
+      const wk=DATA.weeks[wi];
+      const isOdd=wk.odd!==undefined?!!wk.odd:(wi%2===0);
+      if(parity==="odd"&&!isOdd)continue;
+      if(parity==="even"&&isOdd)continue;
     }
     const ru=d.toLocaleDateString("ru-RU");
     if(skip.has(ru))continue;
@@ -1901,29 +2017,44 @@ function spanBanner(){
 }
 
 function renderList(){
-  const[from,to]=currentRange();const multi=st.scope!=="week";let html="",found=false;
+  const[from,to]=currentRange();const multi=st.scope!=="week";
+  const today0=new Date();today0.setHours(0,0,0,0);
+  const foldPast=st.scope==="sem"||st.scope==="m1";
+  let pastHtml="",futureHtml="",pastDays=0,pastOpen=0,found=false;
   DATA.weeks.forEach((w,wi)=>{
-    let inner="";
-    w.days.forEach((d,di)=>{if(!d._dt||d._dt<from||d._dt>to)return;inner+=dayHTML(wi,w,di,d);});
-    if(inner){found=true;
-      html+=multi?`<div class="weekhead"><span class="wtag ${w.odd?"odd":"even"}">${w.odd?"нечётная":"чётная"}</span>
-        <span class="day-date">${weekRange(wi)}</span></div>${inner}`:inner;}
+    let pInner="",fInner="";
+    w.days.forEach((d,di)=>{
+      if(!d._dt||d._dt<from||d._dt>to)return;
+      const chunk=dayHTML(wi,w,di,d);
+      if(!chunk)return;
+      if(foldPast&&d._dt<today0){
+        pInner+=chunk;pastDays++;
+        myForRu(d.date).forEach(r=>{if(!isDone(r))pastOpen++;});
+      }else{
+        fInner+=chunk;
+      }
+    });
+    const oddBadge=(st.uni&&w.odd!==undefined)?`<span class="wtag ${w.odd?"odd":"even"}">${w.odd?"нечётная":"чётная"}</span>`:"";
+    const wh=multi?`<div class="weekhead">${oddBadge}<span class="day-date">${weekRange(wi)}</span></div>`:"";
+    if(pInner){found=true;pastHtml+=wh+pInner;}
+    if(fInner){found=true;futureHtml+=wh+fInner;}
   });
-  return found?html:`<div class="emptystate"><div class="big"><svg class="ic" aria-hidden="true"><use href="#i-cloudsun"/></svg></div>Ничего не нашлось. Попробуй сбросить фильтры.</div>`;
+  if(!found)return `<div class="emptystate"><div class="big"><svg class="ic" aria-hidden="true"><use href="#i-cloudsun"/></svg></div>`
+    +(filtersOn()?"Ничего не нашлось. Попробуй сбросить фильтры.":"На этот период дел пока нет.")+`</div>`;
+  let fold="";
+  if(pastHtml){
+    const lbl=pastOpen>0
+      ? `⏪ Прошлые дни · ${pastOpen} ${plural(pastOpen,"незакрытое","незакрытых","незакрытых")} — глянуть назад`
+      : `⏪ Прошедшие дни (${pastDays}) · всё закрыто`;
+    fold=`<details class="past-fold${pastOpen>0?" has-debt":""}"><summary><span>${lbl}</span><span>▾</span></summary><div class="past-fold-body">${pastHtml}</div></details>`;
+  }
+  return futureHtml ? (fold+futureHtml) : (pastOpen>0 ? fold.replace("<details ", "<details open ") : fold);
 }
-// Период говорит, что показываем; вид — как. Поэтому неделя рисуется не одна:
-// сетки идут одна под другой за все недели периода, как секции дней в списке.
+// Вид «Неделя» показывает выбранную в шапке неделю (st.cur), а не все недели семестра подряд.
 function renderWeek(){
-  const[from,to]=currentRange();
-  let html="",found=false;
-  DATA.weeks.forEach((w,wi)=>{
-    const days=w.days.filter(d=>d._dt&&d._dt>=from&&d._dt<=to);
-    if(!days.length)return;
-    found=true;
-    html+=`<div class="weekhead"><span class="wtag ${w.odd?"odd":"even"}">${w.odd?"нечётная":"чётная"}</span>
-      <span class="day-date">${weekRange(wi)}</span></div>`+weekTable(wi);
-  });
-  return found?html:`<div class="emptystate"><div class="big"><svg class="ic" aria-hidden="true"><use href="#i-cloudsun"/></svg></div>Ничего не нашлось. Попробуй сбросить фильтры.</div>`;
+  if(!DATA.weeks.length)return `<div class="emptystate"><div class="big"><svg class="ic" aria-hidden="true"><use href="#i-cloudsun"/></svg></div>Ничего не нашлось. Попробуй сбросить фильтры.</div>`;
+  st.cur=clamp(st.cur,0,DATA.weeks.length-1);
+  return weekTable(st.cur);
 }
 // Сетка недели идёт по времени, а не по парам: пары здесь один из слоёв, к тому
 // же отключаемый, и делать их осью значит объявлять их главными. Строка — час;
@@ -2077,13 +2208,17 @@ function dayUsage(){
 /* Дни без обычных пар: самостоятельная работа или вовсе пусто.
    Показываем узкой колонкой — место занимать им незачем. */
 function quietDays(){
+  if(!st.uni||!UNI_DATA)return new Set();
   const u=dayUsage();
+  if(!u.any.size)return new Set();
   return new Set([0,1,2,3,4,5,6].filter(di=>!u.real.has(di)));
 }
-/* Дни, которые вообще есть в расписании. Пустые не рисуем. */
+/* Дни, которые вообще есть в расписании. Без пар показываем всю неделю Пн-Вс. */
 function weekColumns(){
+  if(!st.uni||!UNI_DATA)return [0,1,2,3,4,5,6];
   const u=dayUsage();
-  return [0,1,2,3,4,5,6].filter(di=>u.any.has(di));
+  const cols=[0,1,2,3,4,5,6].filter(di=>u.any.has(di));
+  return cols.length?cols:[0,1,2,3,4,5,6];
 }
 
 function monthOfWeek(wi){
@@ -2092,19 +2227,18 @@ function monthOfWeek(wi){
   const i=MONTHS.findIndex(m=>m.y===d.getFullYear()&&m.m===d.getMonth());
   return i<0?0:i;
 }
+function weekOfMonth(ptr){
+  const m=MONTHS[ptr];
+  if(!m)return todayWeek();
+  const now=new Date();
+  if(now.getFullYear()===m.y&&now.getMonth()===m.m)return todayWeek();
+  const idx=DATA.weeks.findIndex(w=>w.days.some(d=>d._dt&&d._dt.getFullYear()===m.y&&d._dt.getMonth()===m.m));
+  return idx<0?0:idx;
+}
 function renderMonth(){
   if(!MONTHS.length)return"";
   st.monthPtr=clamp(st.monthPtr,0,MONTHS.length-1);
-  const[from,to]=currentRange();
-  // Месяц попадает в период, если пересекается с ним хотя бы одним днём.
-  const shown=MONTHS.map((m,i)=>i).filter(i=>{
-    const m=MONTHS[i];
-    return new Date(m.y,m.m,1)<=to && new Date(m.y,m.m+1,0)>=from;
-  });
-  const list=shown.length?shown:[st.monthPtr];
-  return list.map(i=>(list.length>1
-    ? `<div class="weekhead"><span class="day-date">${RU_MONTHS[MONTHS[i].m]} ${MONTHS[i].y}</span></div>`
-    : "")+monthGrid(i)).join("");
+  return monthGrid(st.monthPtr);
 }
 function monthGrid(ptr){
   const mo=MONTHS[ptr];const now=new Date();
@@ -2151,34 +2285,78 @@ function monthGrid(ptr){
 
 /* Селектор в шапке подстраивается под вид: в месяце листаем месяцы, иначе — недели */
 const inMonth=()=>st.view==="month";
+const RU_MON_SHORT=["янв","фев","мар","апр","май","июн","июл","авг","сен","окт","ноя","дек"];
+function fmtWeekNice(wi){
+  const[a,z]=weekDates(wi);if(!a||!z)return weekRange(wi).replace(/\.20\d\d/g,"");
+  return a.getMonth()===z.getMonth()
+    ? `${a.getDate()} – ${z.getDate()} ${RU_MON_SHORT[a.getMonth()]}`
+    : `${a.getDate()} ${RU_MON_SHORT[a.getMonth()]} – ${z.getDate()} ${RU_MON_SHORT[z.getMonth()]}`;
+}
 function fillPicker(){
-  const sel=$("week"), tag=$("wtag");
+  const btn=$("week"), lbl=$("week-lbl"), tag=$("wtag"), pop=$("week-pop");
+  const tw=todayWeek(), tm=monthOfWeek(tw);
   if(inMonth()){
     st.monthPtr=clamp(st.monthPtr,0,MONTHS.length-1);
-    sel.innerHTML=MONTHS.map((m,i)=>`<option value="${i}">${RU_MONTHS[m.m]} ${m.y}</option>`).join("");
-    sel.value=String(st.monthPtr);
-    sel.setAttribute("aria-label","Месяц");
-    tag.hidden=true;
     const mo=MONTHS[st.monthPtr];
-    $("range-sub").textContent=mo?RU_MONTHS[mo.m]+" "+mo.y:"";
+    lbl.textContent=mo?RU_MONTHS[mo.m]+" "+mo.y:"";
+    btn.setAttribute("aria-label","Выбрать месяц");
+    tag.hidden=true;
+    $("range-sub").textContent=lbl.textContent;
+    if(pop){
+      const curList=[], pastList=[];
+      MONTHS.forEach((m,i)=>{
+        const badge=i===tm?`<span class="wpick-pill now">сейчас</span>`:i===tm+1?`<span class="wpick-pill next">следующий</span>`:"";
+        const row=`<button type="button" class="wpick-opt${i===st.monthPtr?" active":""}" data-pick="${i}" role="option"><span>${RU_MONTHS[m.m]} ${m.y}</span>${badge}</button>`;
+        (i<tm?pastList:curList).push(row);
+      });
+      const jump=st.monthPtr!==tm&&MONTHS[tm]?`<button type="button" class="wpick-opt jump" data-pick="${tm}"><span>● Сейчас · ${RU_MONTHS[MONTHS[tm].m]} ${MONTHS[tm].y}</span></button>`:"";
+      const pastBlock=pastList.length?`<details class="wpick-past"${st.monthPtr<tm?" open":""}><summary><span>Прошлые месяцы (${pastList.length})</span><span>▾</span></summary>${pastList.reverse().join("")}</details>`:"";
+      pop.innerHTML=jump+curList.join("")+pastBlock;
+    }
   }else{
     const w=DATA.weeks[st.cur];
-    sel.innerHTML=DATA.weeks.map((x,i)=>`<option value="${i}">№${i+1} · ${weekRange(i).replace(/\.20\d\d/g,"")}</option>`).join("");
-    sel.value=String(st.cur);
-    sel.setAttribute("aria-label","Неделя");
+    const hasUni=st.uni&&w.odd!==undefined;
+    lbl.textContent=hasUni&&w.uniNum?`№${w.uniNum} · ${fmtWeekNice(st.cur)}`:fmtWeekNice(st.cur);
+    btn.setAttribute("aria-label","Выбрать неделю");
     tag.hidden=false;
-    tag.className="wtag "+(w.odd?"odd":"even");
-    tag.innerHTML=`<span class="wt-full">${w.odd?"нечётная":"чётная"}</span><span class="wt-short">${w.odd?"неч":"чёт"}</span>`;
+    if(hasUni){
+      tag.className="wtag "+(w.odd?"odd":"even");
+      tag.innerHTML=`<span class="wt-full">${w.odd?"нечётная":"чётная"}</span><span class="wt-short">${w.odd?"неч":"чёт"}</span>`;
+    }else{
+      const left=w.days.filter(d=>inPeriod(d._dt)&&eod(d._dt)>=new Date()).length;
+      tag.className="wtag "+(left?"ahead":"past");
+      tag.textContent=st.cur===tw?"сейчас":left?plural(left,"день","дня","дней")+" впереди":"позади";
+    }
     // Показано может быть несколько недель — подпись говорит про то, что открыто,
     // а не про ту неделю, что стоит в селекторе.
     const[a,z]=currentRange();
     $("range-sub").textContent=st.view==="goals"
       ? "Памятка · дела без дня и часа"
-      : st.scope==="week"
-        ? "Неделя "+(st.cur+1)+" · "+weekRange(st.cur)
+      : st.view==="week"||st.scope==="week"
+        ? (hasUni&&w.uniNum?"Неделя "+w.uniNum+" · ":"")+weekRange(st.cur)
         : a.toLocaleDateString("ru-RU")+" – "+z.toLocaleDateString("ru-RU");
+    if(pop){
+      const groups=new Map(), pastRows=[];
+      DATA.weeks.forEach((wx,i)=>{
+        const[wa]=weekDates(i);
+        const badge=i===tw?`<span class="wpick-pill now">сейчас</span>`:i===tw+1?`<span class="wpick-pill next">следующая</span>`:"";
+        const optLbl=st.uni&&wx.uniNum?`№${wx.uniNum} · ${fmtWeekNice(i)}`:fmtWeekNice(i);
+        const row=`<button type="button" class="wpick-opt${i===st.cur?" active":""}" data-pick="${i}" role="option"><span>${optLbl}</span>${badge}</button>`;
+        if(i<tw){pastRows.push(row);}
+        else{
+          const gk=wa?`${RU_MONTHS[wa.getMonth()]} ${wa.getFullYear()}`:"Период";
+          if(!groups.has(gk))groups.set(gk,[]);
+          groups.get(gk).push(row);
+        }
+      });
+      const twLbl=st.uni&&DATA.weeks[tw]&&DATA.weeks[tw].uniNum?`№${DATA.weeks[tw].uniNum} · ${fmtWeekNice(tw)}`:fmtWeekNice(tw);
+      const jump=st.cur!==tw?`<button type="button" class="wpick-opt jump" data-pick="${tw}"><span>● Сейчас · ${twLbl}</span></button>`:"";
+      let curHtml="";
+      groups.forEach((rows,gk)=>{curHtml+=`<div class="wpick-grp">${gk}</div>`+rows.join("");});
+      const pastBlock=pastRows.length?`<details class="wpick-past"${st.cur<tw?" open":""}><summary><span>Прошлые недели (${pastRows.length})</span><span>▾</span></summary>${pastRows.reverse().join("")}</details>`:"";
+      pop.innerHTML=jump+curHtml+pastBlock;
+    }
   }
-  sel.style.paddingRight=(document.querySelector(".wsel-end").offsetWidth+14)+"px";
 }
 
 /* ==== ОТРИСОВКА · попап дня ================================================= */
@@ -2220,6 +2398,10 @@ function visibleDateBounds(){
     const m=MONTHS[clamp(st.monthPtr,0,MONTHS.length-1)];
     if(m)return[new Date(m.y,m.m,1),eod(new Date(m.y,m.m+1,0))];
   }
+  if(st.view==="week"){
+    const[a,z]=weekDates(clamp(st.cur,0,DATA.weeks.length-1));
+    if(a&&z)return[a,eod(z)];
+  }
   return currentRange();
 }
 function visibleRuRange(){
@@ -2253,6 +2435,12 @@ function render(){
 /* ==== СИНХРОНИЗАЦИЯ ИНТЕРФЕЙСА ============================================== */
 function syncUI(){
   document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===st.view));
+  const tb=$("today-btn");
+  if(tb&&DATA&&DATA.weeks){
+    const tw=todayWeek(), tm=monthOfWeek(tw);
+    const away=(st.view==="month"?st.monthPtr!==tm:st.cur!==tw)||st.scope==="custom";
+    tb.hidden=!away;
+  }
 }
 /* Состояние в адресе. Список полей описан один раз: и запись, и чтение
    ходят по этой таблице, поэтому они не могут разъехаться. */
@@ -2300,8 +2488,10 @@ function save(){localStorage.setItem(KEY,JSON.stringify(st));hashWrite();}
 // однажды погасил всё расписание у того, кто заходил на сайт раньше.
 function load(){
   const saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}");}catch{return{};}})();
-  Object.keys(saved).forEach(k=>{ if(saved[k]!==undefined&&k in st)st[k]=saved[k]; });
-  if(typeof st.uni!=="boolean")st.uni=true;
+  Object.keys(saved).forEach(k=>{ if(k!=="uni"&&saved[k]!==undefined&&k in st)st[k]=saved[k]; });
+  // Тумблер «Пары группы 3БИ1» хранится отдельно и по умолчанию выключен —
+  // личный календарь работает мгновенно без внешних запросов.
+  st.uni=localStorage.getItem(UNI_TOGGLE_KEY)==="1";
   if(!Array.isArray(st.fTags))st.fTags=[];
   if(!Array.isArray(st.fMyThemes))st.fMyThemes=[];
   if(!Array.isArray(st.fPris))st.fPris=[];
@@ -2368,22 +2558,28 @@ function fillSugg(){
    а цвет фона карточки — моя пара это или общая. Без второго ряда фон
    читается как украшение. Третий ряд — те же цвета, что и у категорий задач. */
 function fillLegend(d){
+  const tasks=`<span class="lg-title">Моё</span>`
+    +MY_LEGEND_KEYS.map(k=>MY_TYPE[k]).filter(Boolean).map(c=>`<span class="lg"><i style="background:${c.color}"></i>${c.label}</span>`).join("");
+  if(!st.uni||!d.types.length){
+    $("legend").innerHTML=`<div class="lg-row">${tasks}<span class="lg"><i class="ring"></i>сегодня</span></div>`;
+    return;
+  }
   const type=d.types.map(t=>`<span class="lg"><i style="background:${typeColor(t)}"></i>${t}</span>`).join("")
     +`<span class="lg"><i class="ring"></i>сегодня</span>`
     +`<span class="lg"><i class="ring now"></i>сейчас / ближайшая</span>`;
   const fill=`<span class="lg-title">Фон карточки</span>`
     +`<span class="lg"><i class="fill" style="background:var(--sg2)"></i>моя подгруппа</span>`
     +`<span class="lg"><i class="fill" style="background:var(--sg0)"></i>пара у всех</span>`;
-  const tasks=`<span class="lg-title">Моё</span>`
-    +MY_LEGEND_KEYS.map(k=>MY_TYPE[k]).filter(Boolean).map(c=>`<span class="lg"><i style="background:${c.color}"></i>${c.label}</span>`).join("");
   $("legend").innerHTML=`<div class="lg-row">${type}</div><div class="lg-row">${fill}</div><div class="lg-row">${tasks}</div>`;
 }
 
 /* Переключение вида и периода. */
 function bindViewButtons(){
   document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{
-    if(b.dataset.view==="month"&&st.view!=="month")st.monthPtr=monthOfWeek(st.cur);
-    st.view=b.dataset.view;snapPeriodToView();save();show();closeNav();});
+    const next=b.dataset.view;
+    if(next==="month"&&st.view!=="month")st.monthPtr=monthOfWeek(st.cur);
+    if(next==="week"&&st.view==="month"&&monthOfWeek(st.cur)!==st.monthPtr)st.cur=weekOfMonth(st.monthPtr);
+    st.view=next;save();show();closeNav();});
   // scope
   $("from").onchange=e=>{st.from=e.target.value;st.scope="custom";st.view="list";save();show();};
   $("to").onchange=e=>{st.to=e.target.value;st.scope="custom";st.view="list";save();show();};
@@ -2411,9 +2607,29 @@ function bindPicker(){
   };
   const goMonth=i=>{st.monthPtr=clamp(i,0,MONTHS.length-1);save();show();};
   const step=d=>inMonth()?goMonth(st.monthPtr+d):goWeek(st.cur+d);
-  $("week").onchange=e=>inMonth()?goMonth(+e.target.value):goWeek(+e.target.value);
-  $("prev").onclick=()=>step(-1);
-  $("next").onclick=()=>step(1);
+  const btn=$("week"), pop=$("week-pop");
+  const closePop=()=>{if(pop&&!pop.hidden){pop.hidden=true;btn.setAttribute("aria-expanded","false");}};
+  const togglePop=()=>{
+    if(!pop)return;
+    const open=pop.hidden;
+    pop.hidden=!open;
+    btn.setAttribute("aria-expanded",String(open));
+    if(open){const act=pop.querySelector(".wpick-opt.active");if(act)act.scrollIntoView({block:"nearest"});}
+  };
+  btn.onclick=e=>{e.stopPropagation();togglePop();};
+  if(pop){
+    pop.onclick=e=>{
+      const opt=e.target.closest("[data-pick]");
+      if(!opt)return;
+      const val=+opt.dataset.pick;
+      closePop();
+      inMonth()?goMonth(val):goWeek(val);
+    };
+  }
+  document.addEventListener("click",e=>{if(pop&&!pop.hidden&&!e.target.closest(".weekpick"))closePop();});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pop&&!pop.hidden){closePop();btn.focus();}});
+  $("prev").onclick=()=>{closePop();step(-1);};
+  $("next").onclick=()=>{closePop();step(1);};
 }
 
 /* Поиск и подсказки. */
@@ -2466,10 +2682,23 @@ function bindFilters(d){
   [$("reset"),$("reset-inline")].forEach(b=>b.onclick=resetFilters);
 }
 
-/* Сброс поиска и фильтров — одинаковый для кнопки в меню и плашки над расписанием. */
-function resetFilters(){
-  st.term=st.fDay=st.fType=st.from=st.to="";st.fTeachers=[];st.fMyThemes=[];st.fPris=[];st.fTags=[];st.scope="m1";
-  restoreInputs();save();show();
+/* Быстрый возврат на сегодня (неделя/месяц + скролл к сегодняшнему дню). */
+async function goToday(){
+  const tw=todayWeek();
+  st.cur=tw;st.monthPtr=monthOfWeek(tw);st.from=st.to="";
+  if(st.scope==="custom")st.scope=st.view==="list"?"sem":"week";
+  _scrolledTo="";
+  restoreInputs();save();await show();
+  if(st.view==="list"&&typeof scrollToToday==="function")scrollToToday();
+}
+
+/* Сброс поиска, фильтров и возврат на сегодняшнюю неделю/месяц. */
+async function resetFilters(){
+  const tw=todayWeek();
+  st.term=st.fDay=st.fType=st.from=st.to="";st.fTeachers=[];st.fMyThemes=[];st.fPris=[];st.fTags=[];st.scope="sem";
+  st.cur=tw;st.monthPtr=monthOfWeek(tw);
+  _scrolledTo="";
+  restoreInputs();save();await show();
 }
 
 /* Тема: авто, светлая, тёмная. */
@@ -2485,16 +2714,73 @@ function bindTheme(){
   applyTheme();
 }
 
-/* Рубильник «пары группы»: расписание вуза убирается, свои записи остаются. */
+/* Рубильник «Пары группы 3БИ1»: по умолчанию выключен, при включении
+   подтягивает расписание 3БИ1 асинхронно и открывает фильтры пар. */
+function syncUniUI(){
+  const cb=$("uni-toggle"); if(cb)cb.checked=!!st.uni;
+  const tw=$("f-type-wrap"); if(tw)tw.hidden=!st.uni;
+  const tew=$("f-teacher-wrap"); if(tew)tew.hidden=!st.uni;
+  const png=$("png"); if(png)png.hidden=!(st.uni&&UNI_DATA);
+  const q=$("q"); if(q)q.placeholder=st.uni?"предмет, препод, тип, аудитория…":"дело, место, метка…";
+  const status=$("uni-status");
+  if(status){
+    status.textContent=UNI_LOADING?"загружаю…":(st.uni&&UNI_ERROR)?"не удалось загрузить":"";
+  }
+}
+function applyDataSource(){
+  const curDate=DATA&&DATA.weeks[st.cur]&&DATA.weeks[st.cur].days[0]?DATA.weeks[st.cur].days[0].date:"";
+  DATA=buildMergedData();
+  prep();
+  if(curDate){
+    const idx=DATA.weeks.findIndex(w=>w.days.some(d=>d.date===curDate));
+    if(idx>=0)st.cur=idx;
+  }
+  st.cur=clamp(st.cur,0,DATA.weeks.length-1);
+  st.monthPtr=clamp(st.monthPtr,0,Math.max(0,MONTHS.length-1));
+  const d=collectDictionaries();
+  fillDictionaries(d);
+  fillLegend(d);
+  restoreInputs();
+  syncUniUI();
+}
+async function loadUniAsync(){
+  if(UNI_DATA){applyDataSource();await show();return;}
+  if(UNI_LOADING)return;
+  UNI_LOADING=true;UNI_ERROR=false;syncUniUI();
+  try{
+    UNI_DATA=await fetchSchedule(4000);
+  }catch(e){
+    console.warn("Не удалось загрузить пары 3БИ1:",e);
+    UNI_ERROR=true;
+  }finally{
+    UNI_LOADING=false;
+  }
+  if(st.uni&&UNI_DATA){
+    applyDataSource();
+    await show();
+  }else{
+    syncUniUI();
+  }
+}
 function bindUniToggle(){
-  const buttons=$("uniseg").querySelectorAll("button");
-  const sync=()=>buttons.forEach(b=>b.classList.toggle("active",(b.dataset.uni==="1")===!!st.uni));
-  buttons.forEach(b=>b.onclick=()=>{
-    const next=b.dataset.uni==="1";
-    if(next===!!st.uni)return;
-    st.uni=next; save(); sync(); show();
-  });
-  sync();
+  const cb=$("uni-toggle");
+  if(!cb)return;
+  cb.onchange=()=>{
+    st.uni=!!cb.checked;
+    localStorage.setItem(UNI_TOGGLE_KEY,st.uni?"1":"0");
+    if(!st.uni){
+      st.fType="";st.fTeachers=[];
+      UNI_ERROR=false;
+      save();
+      applyDataSource();
+      show();
+    }else{
+      save();
+      syncUniUI();
+      loadUniAsync();
+    }
+  };
+  syncUniUI();
 }
 
 /* Сторона меню и его открытие. */
@@ -2578,9 +2864,9 @@ function snapPeriodToView(){
 // Поля периода — не ввод пользователя, а отражение того, что открыто: после
 // навигации селектором они обязаны показать новый диапазон, а не прежний.
 function syncPeriodInputs(){
-  const[a,z]=currentRange();
-  $("from").value=st.from||isoDate(a);
-  $("to").value=st.to||isoDate(z);
+  const[a,z]=visibleDateBounds();
+  $("from").value=isoDate(a);
+  $("to").value=isoDate(z);
 }
 function fillTagFilter(){
   // 1. Темы
@@ -2680,6 +2966,7 @@ function initControls(){
   fillLegend(d);
   bindViewButtons();
   bindPicker();
+  if($("today-btn"))$("today-btn").onclick=goToday;
   bindSearch(d);
   bindFilters(d);
   bindTheme();
@@ -3035,6 +3322,10 @@ function drawWeekPNG(){
   const pal = pngPalette();
   const w = DATA.weeks[st.cur];
   const cols = weekColumns(), quiet = quietDays();
+  if (!w || !cols.length || !w.days[cols[0]] || !w.days[cols[0]].pairs.length) {
+    flash($("png"), "На этой неделе пар нет");
+    return null;
+  }
   const width = PNG.pad * 2 + PNG.head +
     cols.reduce((s, di) => s + (quiet.has(di) ? PNG.colNarrow : PNG.col) + PNG.gap, 0);
 
@@ -3179,6 +3470,7 @@ function drawMonthPNG(){
 function exportPNG(){
   const month = inMonth();
   const canvas = month ? drawMonthPNG() : drawWeekPNG();
+  if (!canvas) return;
   const w = DATA.weeks[st.cur];
   const name = month
     ? "Расписание " + RU_MONTHS[MONTHS[st.monthPtr].m] + " " + MONTHS[st.monthPtr].y
@@ -3209,39 +3501,41 @@ function dataLooksValid(d){
       && w.days.every(day=>Array.isArray(day.pairs)));
 }
 
-// Расписание группы живёт в своём репозитории и там же обновляется — берём его
-// оттуда. Копии здесь нет намеренно: её пришлось бы помнить обновлять, а забыв,
-// сайт молча показывал бы прошлый семестр как настоящий. Источник недоступен —
-// честная заглушка.
+// Расписание группы 3БИ1 подтягивается только по явному тумблеру #uni-toggle
+// с коротким таймаутом, чтобы личный календарь никогда не зависал и не зависел
+// от внешнего репозитория.
 const UNI_URL="https://raw.githubusercontent.com/rediiskka/raspisanie-3bi1/refs/heads/master/data.json";
-async function fetchSchedule(){
-  const r=await fetch(`${UNI_URL}?v=${Date.now()}`,{cache:"reload"});
-  if(!r.ok)throw new Error("HTTP "+r.status);
-  const data=await r.json();
-  if(!dataLooksValid(data))throw new Error("расписание не похоже на себя");
-  return data;
+async function fetchSchedule(timeoutMs=4000){
+  const ctrl=typeof AbortController==="function"?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),timeoutMs):null;
+  try{
+    const r=await fetch(`${UNI_URL}?v=${Date.now()}`,{cache:"reload",signal:ctrl?ctrl.signal:undefined});
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    const data=await r.json();
+    if(!dataLooksValid(data))throw new Error("расписание не похоже на себя");
+    return data;
+  }finally{
+    if(timer)clearTimeout(timer);
+  }
 }
+
+// Сразу собираем локальный каркас личного календаря (0 мс), чтобы DATA.weeks
+// был готов мгновенно ещё до сетевых запросов и разблокировки.
+DATA=buildSkeleton();
+prep();
 
 async function boot(){
   try{
-    DATA=await fetchSchedule();
-  }catch(e){
-    console.error("Не удалось загрузить расписание:",e);
-    schedulePlaceholder("Здесь скоро появится расписание.");
-    return;
-  }
-  if(!dataLooksValid(DATA)){
-    schedulePlaceholder("Здесь скоро появится расписание.");
-    return;
-  }
-  try{
     load();
+    DATA=buildMergedData();
     prep();
     const shared=hashRead();
-    if(!["week","m1","custom"].includes(st.scope))st.scope="week";
+    if(!["week","sem","m1","custom"].includes(st.scope))st.scope="sem";
+    const tw=todayWeek();
+    if(!(st.cur>=0&&st.cur<DATA.weeks.length))st.cur=tw;
+    if(!shared&&(!localStorage.getItem(KEY)||st.cur<tw))st.cur=tw;
     if(st.view==="month"&&!/[#&]m=/.test(location.hash))st.monthPtr=monthOfWeek(st.cur);
-    if(!(st.cur>=0&&st.cur<DATA.weeks.length))st.cur=todayWeek();
-    if(!shared&&!localStorage.getItem(KEY))st.cur=todayWeek();
+    if(!shared&&st.monthPtr<monthOfWeek(tw))st.monthPtr=monthOfWeek(tw);
     initControls();
     await show();
   }catch(e){
@@ -3251,6 +3545,8 @@ async function boot(){
   }
   layoutVars();
   weather();
+  // Если тумблер «Пары группы 3БИ1» включён — подтягиваем пары в фоне, не блокируя старт.
+  if(st.uni)loadUniAsync();
   // перерисовываем только когда сменилась текущая или ближайшая пара
   setInterval(()=>{if(markKey(nowMarks())!==_mark)render();},30000);
   // анимации включаем, когда всё встало на места; таймер — страховка,

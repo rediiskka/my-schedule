@@ -1,0 +1,125 @@
+{
+  "owner": "Vika",
+  "repo": "rediiskka/my-schedule",
+  "upstream_repo": "Vovanda/Work-Life-Schedule",
+  "upstream_synced_commit": "6197c3a48f19113b6e9248f3157cd9a9adee7308",
+  "site": {
+    "title": "Моё расписание",
+    "eyebrow": "пары 3БИ1 · плюс моё",
+    "password_hash": "cc9b74976b93501d2ea77cc191b1f0bffc873b7bcddf7ab193b7208c0245dd85",
+    "uni_url": "https://raw.githubusercontent.com/rediiskka/raspisanie-3bi1/refs/heads/master/data.json",
+    "my_subgroup": "2",
+    "period": {
+      "from": "01.09.2026",
+      "to": "31.05.2027"
+    },
+    "uni_toggle_default": false
+  },
+  "types": [
+    "Учёба",
+    "Работа",
+    "Здоровье",
+    "Финансы",
+    "Личное",
+    "Проекты",
+    "Лекция",
+    "Семинар",
+    "Практика",
+    "Своё"
+  ],
+  "type_colors": {
+    "Учёба": "var(--blue)",
+    "Работа": "var(--pink)",
+    "Здоровье": "var(--mint)",
+    "Финансы": "var(--gold)",
+    "Личное": "var(--lav)",
+    "Проекты": "var(--grey-soft)",
+    "Лекция": "var(--blue)",
+    "Семинар": "var(--lav)",
+    "Практика": "var(--mint)",
+    "Своё": "var(--gold)"
+  },
+  "legend_keys": [
+    "Учёба",
+    "Работа",
+    "Здоровье",
+    "Финансы",
+    "Личное",
+    "Проекты",
+    "Своё"
+  ],
+  "extra_filters": [
+    "f-type-wrap",
+    "f-teacher-wrap",
+    "f-teacher-btn",
+    "f-teacher-list",
+    "uni-toggle"
+  ],
+  "vault_engine_constants": [
+    "ITERATIONS",
+    "SLOT",
+    "CHUNK",
+    "BATCH"
+  ],
+  "vault_engine_functions": [
+    "derive_key",
+    "b64",
+    "unb64",
+    "seal_chunk",
+    "unseal_chunk",
+    "seal",
+    "seal_record",
+    "unseal",
+    "unseal_record",
+    "seal_index",
+    "unseal_index",
+    "load",
+    "write_json",
+    "parse_ttl",
+    "parse_priority",
+    "record_expiry",
+    "record_created",
+    "find"
+  ],
+  "vault_domain_markers": [
+    "PAIRS =",
+    "PLACED =",
+    "\"replan\"",
+    "--done-on",
+    "--parity"
+  ],
+  "index_engine_markers": [
+    "id=\"today-btn\"",
+    "id=\"week-pop\"",
+    ".wpick-pop",
+    ".past-fold",
+    "function fmtWeekNice(",
+    "async function goToday(",
+    "async function resetFilters(",
+    "function weekOfMonth(",
+    "function buildSkeleton(",
+    "const ordered=[...activeEntries,...pastEntries];",
+    "async function decryptRecord("
+  ],
+  "index_domain_markers": [
+    "function exportPNG(",
+    "id=\"png\"",
+    "id=\"uni-toggle\"",
+    "id=\"f-type-wrap\"",
+    "id=\"f-teacher-wrap\"",
+    "id=\"f-teacher-btn\"",
+    "async function loadUniAsync(",
+    "const MY_SUBGROUP="
+  ],
+  "forbidden_upstream_strings": [
+    "a549921593e91f56",
+    "Подоить коз",
+    "Питомник",
+    "Дойка",
+    "Кормёжка",
+    "Выгул",
+    "Володя",
+    "sawking.tech",
+    "Vovanda"
+  ]
+}
